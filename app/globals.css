@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-display: var(--font-caveat), cursive;
+}
+
+/* Color tokens live in a plain @theme so utilities compile to var()
+   references — .theme-dark can then re-skin the whole display at runtime. */
+@theme {
+  --color-paper: #faf6ee;
+  --color-ink: #2b2a28;
+  --color-ink-soft: #6b6558;
+  --color-card: #ffffff;
+  --color-card-line: #eee3d0;
+
+  /* Deep enough to survive washed-out TV panels at 10 feet. */
+  --color-pastel-blue: #c3dcf4;
+  --color-pastel-green: #c5e7c4;
+  --color-pastel-peach: #f9d3b8;
+  --color-pastel-yellow: #f9e7a2;
+  --color-pastel-lavender: #dccdf2;
+  --color-pastel-pink: #f6c9da;
+  --color-sticky: #fbe988;
+}
+
+/* Dark theme: warm charcoal, low-glare — for night viewing and
+   light-sensitive eyes. Toggled per-display in Settings → Display. */
+.theme-dark {
+  /* Re-anchor inherited text color inside the theme scope (body sets the
+     light ink outside it). */
+  color: var(--color-ink);
+
+  --color-paper: #1e1a15;
+  --color-ink: #efe6d4;
+  --color-ink-soft: #b3a78e;
+  --color-card: #2a251e;
+  --color-card-line: #3e372c;
+
+  --color-pastel-blue: #32455e;
+  --color-pastel-green: #32503a;
+  --color-pastel-peach: #5c4029;
+  --color-pastel-yellow: #5a4c22;
+  --color-pastel-lavender: #463659;
+  --color-pastel-pink: #58323f;
+  --color-sticky: #6b5a20;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Subtle paper grain over the cream base (pure CSS/SVG, no photography). */
+.paper-bg {
+  background-color: var(--color-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* Tabular numerals for clocks and countdowns — no width jitter as digits tick. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kiosk: hide the cursor when the .cursor-hidden class is set on the root. */
+.cursor-hidden,
+.cursor-hidden * {
+  cursor: none !important;
+}
+
+/* The TV view never scrolls and never shows focus rings or scrollbars. */
+.tv-root {
+  overflow: hidden;
+  user-select: none;
+}
+.tv-root *:focus {
+  outline: none;
+}
+.tv-root::-webkit-scrollbar,
+.tv-root *::-webkit-scrollbar {
+  display: none;
+}
+
+/* Evening mode: warm + slightly dim, one cheap static filter on the root. */
+.evening {
+  filter: brightness(0.84) sepia(0.14) saturate(0.92);
+}
+
+/* Washi tape strip (used on polaroids and a couple of card corners). */
+.tape {
+  position: absolute;
+  width: 74px;
+  height: 22px;
+  background: rgba(242, 200, 121, 0.75);
+  border-left: 1px dashed rgba(43, 42, 40, 0.15);
+  border-right: 1px dashed rgba(43, 42, 40, 0.15);
+  box-shadow: 0 1px 2px rgba(43, 42, 40, 0.12);
+}
+.tape-pink {
+  background: rgba(232, 160, 180, 0.65);
+}
+.tape-blue {
+  background: rgba(126, 168, 217, 0.6);
+}
+
+/* Gentle idle bob for the Next Up sticker (disabled under reduced motion). */
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.bob {
+  animation: bob 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bob {
+    animation: none;
+  }
+}
+
+/* Cross-fade inside polaroid frames. */
+.fade-img {
+  transition: opacity 1.2s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-img {
+    transition: none;
+  }
+}

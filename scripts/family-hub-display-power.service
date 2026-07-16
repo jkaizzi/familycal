@@ -1,0 +1,18 @@
+[Unit]
+Description=Family Hub TV power control (HDMI-CEC)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/family-hub.env
+# Needed only for FAMILY_HUB_POWER_METHOD=output (wlr-randr); harmless for cec.
+Environment=WAYLAND_DISPLAY=wayland-1
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+ExecStart=/usr/bin/python3 /opt/family-hub/display-power.py
+Restart=always
+RestartSec=10
+User=pi
+
+[Install]
+WantedBy=multi-user.target

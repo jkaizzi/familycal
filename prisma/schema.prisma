@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Key-value store for singleton settings (family name, location, display token,
+// schedule windows, evening mode, etc.). Values are JSON strings.
+model Setting {
+  key   String @id
+  value String
+}
+
+model Member {
+  id        String     @id @default(cuid())
+  name      String
+  roleLabel String // "Dad", "Mom", or just the name for kids
+  type      String     @default("PERSON") // PERSON | PET
+  color     String     @default("#7EA8D9")
+  birthday  String? // "MM-DD"
+  avatar    String? // emoji or photo id
+  status    String     @default("Home")
+  statusKey String     @default("home") // sticker key for the status icon
+  sortOrder Int        @default(0)
+  reminders Reminder[]
+  calendars CalendarConfig[]
+}
+
+model Reminder {
+  id         String   @id @default(cuid())
+  title      String
+  done       Boolean  @default(false)
+  doneAt     DateTime?
+  assignee   Member?  @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  assigneeId String?
+  createdAt  DateTime @default(now())
+}
+
+model DinnerDay {
+  id                String  @id @default(cuid())
+  dayOfWeek         Int     @unique // 0 = Sunday ... 6 = Saturday
+  main              String?
+  side1             String?
+  side2             String?
+  side3             String?
+  ingredientsOnHand Boolean @default(false)
+  recipeUrl         String? // source page (schema.org Recipe)
+  imageFile         String? // downloaded meal photo under DATA_DIR/photos
+  ingredients       String? // JSON array of recipeIngredient strings
+}
+
+// Shared grocery list: added/checked from phones; the TV shows a count chip.
+model ShoppingItem {
+  id        String    @id @default(cuid())
+  name      String
+  done      Boolean   @default(false)
+  doneAt    DateTime?
+  addedBy   String?
+  createdAt DateTime  @default(now())
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  filename  String // stored file name under DATA_DIR/photos
+  tag       String   @default("FAMILY") // FAMILY | PET | ANY
+  enabled   Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model ContentItem {
+  id      String  @id @default(cuid())
+  kind    String // JOKE | FACT | KINDNESS | AFFIRMATION | QUOTE
+  text    String
+  sticker String?
+  enabled Boolean @default(true)
+  custom  Boolean @default(false)
+
+  @@index([kind, enabled])
+}
+
+model CalendarConfig {
+  id           String  @id @default(cuid())
+  googleId     String  @unique // Google calendar id, or the feed URL for kind "ics"
+  name         String
+  kind         String  @default("google") // google | ics
+  isSchool     Boolean @default(false) // drives no-school badges + break countdowns
+  member       Member? @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  memberId     String?
+  isImportant  Boolean @default(false)
+  enabled      Boolean @default(true)
+  accountEmail String? // which connected Google account can read this calendar
+}
+
+// Kid routines: icon step sequences shown during a daily time window, with
+// the current step highlighted by clock time (read-only on the TV).
+model Routine {
+  id       String  @id @default(cuid())
+  name     String // "Morning Routine"
+  memberId String? // whose routine (colors the strip); null = everyone
+  days     String // JSON [0..6], 0 = Sunday
+  start    String // "06:45"
+  end      String // "08:15"
+  steps    String // JSON [{label, sticker, minutes?}]
+  enabled  Boolean @default(true)
+}
+
+// Long-horizon countdowns ("12 sleeps until Rwanda!") shown as sticky tiles.
+model Countdown {
+  id       String  @id @default(cuid())
+  title    String
+  date     String // "YYYY-MM-DD" in the family timezone
+  sticker  String  @default("star")
+  memberId String?
+  enabled  Boolean @default(true)
+}
+
+// OAuth refresh tokens for signed-in admins who granted calendar access.
+// The TV display fetches events server-side with these (no browser session).
+model GoogleAccount {
+  email        String   @id
+  refreshToken String
+  updatedAt    DateTime @updatedAt
+}

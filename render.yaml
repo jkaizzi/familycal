@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: family-hub
+    runtime: node
+    plan: starter # persistent disk requires a paid instance
+    region: virginia
+    numInstances: 1 # SQLite: never scale horizontally
+    buildCommand: npm ci && npm run build
+    # First boot creates/updates the schema and seeds defaults (idempotent).
+    startCommand: npx prisma db push --skip-generate && npx tsx prisma/seed.ts && npm start
+    healthCheckPath: /login
+    disk:
+      name: family-hub-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: "file:/var/data/familyhub.db"
+      - key: DATA_DIR
+        value: /var/data
+      - key: AUTH_TRUST_HOST
+        value: "true"
+      - key: AUTH_SECRET
+        generateValue: true
+      # Render injects the public URL; Auth.js uses it for OAuth callbacks.
+      - key: AUTH_URL
+        fromService:
+          type: web
+          name: family-hub
+          envVarKey: RENDER_EXTERNAL_URL
+      # Fill these in the Render dashboard (kept out of the repo):
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: ADMIN_EMAIL_1
+        sync: false
+      - key: ADMIN_EMAIL_2
+        sync: false
